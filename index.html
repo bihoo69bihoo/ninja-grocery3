@@ -312,6 +312,284 @@ body{
       <div id="review-box" class="glass-card rounded-2xl p-4 text-sm space-y-2"></div>
       <div class="flex gap-3">
         <button onclick="goStep(2)" class="w-1/3 py-4 bg-white/10 text-white font-black rounded-2xl focus-ring">رجوع</button>
+        <button type="button" onclick="confirmOrder()" class="w-2/3 py-4 bg-[var(--neon-green)] text-black font-black text-lg rounded-2xl shadow-::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--carbon);}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--neon-green),var(--neon-blue));border-radius:10px;}
+.no-scrollbar::-webkit-scrollbar{display:none;}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none;}
+
+/* خلفية الجسيمات */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;}
+.grid-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,255,102,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,102,.035) 1px, transparent 1px);
+  background-size:44px 44px; mask-image:radial-gradient(circle at 50% 0%, black, transparent 75%);}
+
+.content{position:relative;z-index:1;}
+
+@keyframes pulse-eye{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.25);}}
+.ninja-eye{animation:pulse-eye 2s infinite;}
+
+/* عنوان جليتش */
+.glitch-wrap{position:relative;display:inline-block;}
+.glitch{position:relative;}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;overflow:hidden;}
+.glitch::before{color:var(--neon-pink);z-index:-1;animation:glitch1 3.2s infinite;}
+.glitch::after{color:var(--neon-blue);z-index:-2;animation:glitch2 3.6s infinite;}
+@keyframes glitch1{0%,92%,100%{transform:translate(0,0);opacity:0;}93%{transform:translate(-2px,1px);opacity:.7;}95%{transform:translate(2px,-1px);opacity:.7;}97%{opacity:0;}}
+@keyframes glitch2{0%,90%,100%{transform:translate(0,0);opacity:0;}91%{transform:translate(2px,-1px);opacity:.6;}94%{transform:translate(-2px,1px);opacity:.6;}96%{opacity:0;}}
+
+/* هيرو */
+.hero{position:relative;padding:110px 16px 30px;text-align:center;overflow:hidden;}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;z-index:0;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,102,.08);border:1px solid rgba(0,255,102,.35);padding:6px 16px;border-radius:999px;font-size:11px;font-weight:800;color:var(--neon-green);}
+.ticker-wrap{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.ticker{display:inline-block;padding:10px 0;animation:ticker 18s linear infinite;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;color:#8f8f9a;}
+@keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.product-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+@media (min-width:768px){.product-grid{grid-template-columns:repeat(4,1fr);gap:18px;}}
+
+.cat-btn{border:1px solid transparent;color:#a8a8b3;transition:.25s;}
+.cat-btn.active{border-color:var(--neon-green);color:var(--neon-green);box-shadow:0 0 18px rgba(0,255,102,.25) inset;}
+.cat-btn:hover{color:#fff;}
+
+/* بطاقة منتج ثلاثية الأبعاد */
+.tilt-card{transform-style:preserve-3d;transition:transform .15s ease, box-shadow .3s ease;}
+.tilt-card:hover{box-shadow:0 20px 40px -12px rgba(0,255,102,.25);}
+.tilt-img{transition:transform .5s ease;}
+.tilt-card:hover .tilt-img{transform:scale(1.12) rotate(1deg);}
+.stock-badge{font-size:9px;font-weight:800;padding:2px 8px;border-radius:999px;}
+.wish-btn{transition:.2s;}
+.wish-btn.active{color:var(--neon-pink);transform:scale(1.15);}
+.stars i{font-size:9px;color:#4a4a55;}
+.stars i.filled{color:var(--neon-orange);}
+
+.biting-btn{position:relative;background:linear-gradient(135deg,var(--neon-green),#00cc55);color:#000;font-weight:900;height:72px;overflow:hidden;border-radius:16px;transition:transform .15s ease;box-shadow:0 0 30px rgba(0,255,102,.25);}
+.biting-btn:active{transform:scale(.98);}
+.jaw{position:absolute;left:0;width:100%;height:0;background:#0a0a0c;display:flex;justify-content:space-around;transition:height .15s ease-in-out;z-index:10;}
+.jaw-top{top:0;align-items:flex-end;} .jaw-bottom{bottom:0;align-items:flex-start;}
+.tooth{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;}
+.jaw-top .tooth{border-top:13px solid #eee;margin-bottom:-1px;}
+.jaw-bottom .tooth{border-bottom:13px solid #eee;margin-top:-1px;}
+.biting-btn:hover .jaw{height:38%;}
+
+.fade-in{animation:fadeIn .35s cubic-bezier(.2,.8,.2,1);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.pop{animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(0);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+
+/* ماسكوت */
+.mascot{position:fixed;bottom:22px;right:22px;z-index:900;cursor:pointer;}
+.mascot-body{font-size:46px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(0,255,102,.55));}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-12px) rotate(-4deg);}}
+.mascot-bubble{position:absolute;bottom:64px;right:0;background:#101014;border:1px solid var(--neon-green);color:#fff;padding:8px 14px;border-radius:14px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s, transform .3s;transform:translateY(6px);}
+.mascot-bubble.show{opacity:1;transform:translateY(0);}
+
+.toast{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-10px);background:linear-gradient(135deg,var(--neon-green),#00cc88);color:#000;font-weight:800;padding:11px 22px;border-radius:14px;font-size:13px;z-index:1000;opacity:0;transition:opacity .3s, transform .3s;pointer-events:none;box-shadow:0 10px 30px rgba(0,255,102,.35);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* عداد الأرقام */
+.count-up{font-family:'Orbitron',sans-serif;}
+
+/* منطقة الفرز والفلاتر بالإدارة */
+.status-pill{font-size:10px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+.status-pending{background:rgba(255,102,0,.15);color:var(--neon-orange);border:1px solid rgba(255,102,0,.4);}
+.status-otw{background:rgba(0,217,255,.15);color:var(--neon-blue);border:1px solid rgba(0,217,255,.4);}
+.status-done{background:rgba(0,255,102,.15);color:var(--neon-green);border:1px solid rgba(0,255,102,.4);}
+
+/* شريط تقدم الخطوات */
+.step-dot{width:10px;height:10px;border-radius:50%;background:#333;transition:.3s;}
+.step-dot.active{background:var(--neon-green);box-shadow:0 0 10px var(--neon-green);}
+.step-line{flex:1;height:2px;background:#333;transition:.3s;}
+.step-line.active{background:var(--neon-green);}
+
+/* شاشة التتبع - طريق SVG */
+.road-wrap{position:relative;height:70px;}
+.ninja-marker{position:absolute;top:50%;font-size:26px;transform:translate(-50%,-50%);transition:left 1s linear;filter:drop-shadow(0 0 8px var(--neon-green));}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+}
+
+/* سكيلتون تحميل */
+.skeleton{background:linear-gradient(90deg,#161620 25%,#1e1e2a 37%,#161620 63%);background-size:400% 100%;animation:skeleton 1.4s ease infinite;}
+@keyframes skeleton{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
+
+.focus-ring:focus-visible{outline:2px solid var(--neon-green);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="grid-overlay"></div>
+
+<div class="content">
+
+<!-- ماسكوت -->
+<div class="mascot" onclick="mascotSpeak()">
+  <div id="mascot-bubble" class="mascot-bubble">أهلاً بك يا نينجا! 🥷</div>
+  <div class="mascot-body">🥷</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- الهيدر -->
+<header class="fixed top-0 w-full z-[100] glass-card px-4 py-3 flex justify-between items-center">
+  <div class="flex items-center gap-3">
+    <div class="relative w-11 h-11 bg-black rounded-full border-2 border-[var(--neon-green)] flex items-center justify-center overflow-hidden shrink-0">
+      <div class="flex gap-1.5 relative z-10">
+        <div class="w-1.5 h-1.5 bg-[var(--neon-green)] rounded-full ninja-eye shadow-[0_0_8px_#00ff66]"></div>
+        <div class="w-1.5 h-1.5 bg-[var(--neon-green)] rounded-full ninja-eye shadow-[0_0_8px_#00ff66]"></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="font-graffiti text-xl neon-glow leading-none">NINJA STORE</h1>
+      <p class="text-[9px] uppercase font-bold text-[var(--neon-green)] tracking-widest font-tech">FAST · SILENT · DELIVERED</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-4">
+    <button onclick="toggleWishlistPanel()" class="relative focus-ring">
+      <div id="wish-count" class="absolute -top-2 -right-2 bg-[var(--neon-pink)] text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold shadow-lg">0</div>
+      <i class="fa-solid fa-heart text-xl text-gray-400 hover:text-[var(--neon-pink)] transition"></i>
+    </button>
+    <button onclick="openAdmin()" class="text-[10px] font-bold text-gray-500 hover:text-white transition uppercase tracking-widest focus-ring">إدارة النظام</button>
+    <div class="relative cursor-pointer group focus-ring" onclick="toggleCart()" tabindex="0" role="button" aria-label="فتح السلة">
+      <div id="cart-count" class="absolute -top-2 -right-2 bg-[var(--neon-pink)] text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold shadow-lg">0</div>
+      <i class="fa-solid fa-cart-shopping text-2xl text-[var(--neon-green)] group-hover:scale-110 transition"></i>
+    </div>
+  </div>
+</header>
+
+<!-- الهيرو -->
+<section class="hero mt-14">
+  <div class="hero-orb w-72 h-72 bg-[var(--neon-green)] -top-10 -right-10"></div>
+  <div class="hero-orb w-64 h-64 bg-[var(--neon-pink)] top-20 -left-10"></div>
+  <div class="relative z-10">
+    <span class="hero-tag"><i class="fa-solid fa-bolt"></i> توصيل خلال 15 دقيقة</span>
+    <h2 class="glitch-wrap mt-4">
+      <span class="glitch font-graffiti text-4xl md:text-6xl neon-glow" data-text="تسوّق بصمت.. وصل بسرعة">تسوّق بصمت.. وصل بسرعة</span>
+    </h2>
+    <p class="text-gray-400 text-sm mt-3 max-w-md mx-auto">كل ما تحتاجه من البقالة، يصل إليك بخفة نينجا وسرعة البرق.</p>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker-content"></div>
+</div>
+
+<!-- الأقسام -->
+<nav class="px-4 overflow-x-auto no-scrollbar py-4 flex gap-3">
+  <button data-cat="all" onclick="filterCat('all',this)" class="cat-btn active glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">✨ الكل</button>
+  <button data-cat="veg" onclick="filterCat('veg',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🥬 خضروات وفواكه</button>
+  <button data-cat="dairy" onclick="filterCat('dairy',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🥛 ألبان وبيض</button>
+  <button data-cat="grains" onclick="filterCat('grains',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🌾 حبوب</button>
+  <button data-cat="juice" onclick="filterCat('juice',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🧃 عصائر</button>
+</nav>
+
+<!-- البحث والفرز -->
+<div class="px-4 mb-3 flex gap-2">
+  <div class="relative flex-grow">
+    <i class="fa-solid fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+    <input id="search-input" oninput="renderProducts()" type="text" placeholder="ابحث عن منتج..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pr-10 pl-4 text-sm outline-none focus:border-[var(--neon-green)] focus-ring">
+  </div>
+  <select id="sort-select" onchange="renderProducts()" class="bg-white/5 border border-white/10 rounded-xl px-3 text-xs outline-none focus:border-[var(--neon-green)] focus-ring">
+    <option value="default">ترتيب افتراضي</option>
+    <option value="price-asc">السعر: الأقل أولاً</option>
+    <option value="price-desc">السعر: الأعلى أولاً</option>
+    <option value="rating">الأعلى تقييماً</option>
+  </select>
+</div>
+
+<!-- المنتجات -->
+<main class="px-4 pb-24">
+  <div id="product-grid" class="product-grid"></div>
+  <p id="empty-state" class="hidden text-center text-gray-500 text-sm py-16">لا توجد منتجات مطابقة لبحثك 🥷</p>
+</main>
+
+<!-- مودال المعاينة السريعة -->
+<div id="quickview-modal" class="fixed inset-0 z-[180] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/85 backdrop-blur-sm" onclick="closeQuickview()"></div>
+  <div id="quickview-content" class="relative glass-card w-full max-w-md rounded-3xl p-6 pop"></div>
+</div>
+
+<!-- لوحة المفضلة -->
+<div id="wishlist-overlay" class="fixed inset-0 bg-black/80 z-[150] hidden backdrop-blur-sm" onclick="toggleWishlistPanel()"></div>
+<div id="wishlist-drawer" class="fixed top-0 left-0 h-full w-full max-w-sm glass-card z-[160] -translate-x-full transition-transform duration-300 flex flex-col">
+  <div class="p-6 border-b border-white/10 flex justify-between items-center">
+    <h2 class="font-graffiti text-2xl text-[var(--neon-pink)]">المفضلة</h2>
+    <button onclick="toggleWishlistPanel()" class="text-2xl text-gray-400 hover:text-white leading-none focus-ring">&times;</button>
+  </div>
+  <div id="wishlist-items" class="flex-grow overflow-y-auto p-4 space-y-3 no-scrollbar"></div>
+</div>
+
+<!-- سلة التسوق -->
+<div id="cart-overlay" class="fixed inset-0 bg-black/80 z-[150] hidden backdrop-blur-sm" onclick="toggleCart()"></div>
+<div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md glass-card z-[160] translate-x-full transition-transform duration-300 flex flex-col">
+  <div class="p-6 border-b border-white/10 flex justify-between items-center">
+    <h2 class="font-graffiti text-2xl text-[var(--neon-green)]">سلتك</h2>
+    <button onclick="toggleCart()" class="text-2xl text-gray-400 hover:text-white leading-none focus-ring">&times;</button>
+  </div>
+  <div id="cart-items" class="flex-grow overflow-y-auto p-4 space-y-3 no-scrollbar"></div>
+  <div class="p-6 bg-black/40 border-t border-white/10 space-y-3">
+    <div class="flex justify-between text-sm"><span class="text-gray-400">المجموع الفرعي</span><span id="subtotal" class="font-tech">0.00 د.ج</span></div>
+    <div class="flex justify-between text-sm text-[var(--neon-orange)] font-bold"><span>رسوم التوصيل</span><span id="delivery-fee" class="font-tech">0.00 د.ج</span></div>
+    <div class="flex justify-between text-xl font-black neon-glow pt-2 border-t border-white/10"><span>الإجمالي</span><span id="total-price" class="font-tech">0.00 د.ج</span></div>
+    <button onclick="openCheckout()" class="biting-btn w-full mt-3 focus-ring">
+      <div class="jaw jaw-top"><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div></div>
+      إتمام الطلب
+      <div class="jaw jaw-bottom"><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div></div>
+    </button>
+  </div>
+</div>
+
+<!-- مودال الطلب -->
+<div id="checkout-modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/90 backdrop-blur-md" onclick="closeCheckout()"></div>
+  <div class="relative glass-card w-full max-w-lg rounded-3xl p-6 md:p-8 max-h-[90vh] overflow-y-auto no-scrollbar">
+
+    <!-- شريط الخطوات -->
+    <div class="flex items-center mb-8 px-2">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+
+    <!-- خطوة 1: البيانات -->
+    <div id="step-1" class="space-y-4">
+      <h3 class="text-xl font-black text-center text-[var(--neon-green)] mb-4">بياناتك</h3>
+      <div class="grid grid-cols-2 gap-4">
+        <input type="text" id="fname" placeholder="الاسم الأول" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+        <input type="text" id="lname" placeholder="اللقب" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+      </div>
+      <input type="tel" id="phone" placeholder="رقم الهاتف" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+      <p id="step1-error" class="hidden text-xs text-red-400 font-bold text-center"></p>
+      <button onclick="goStep(2)" class="w-full py-4 bg-[var(--neon-green)] text-black font-black rounded-2xl hover:scale-[1.02] transition focus-ring">التالي</button>
+    </div>
+
+    <!-- خطوة 2: الموقع -->
+    <div id="step-2" class="space-y-4 hidden">
+      <h3 class="text-xl font-black text-center text-[var(--neon-green)] mb-4">موقع التوصيل</h3>
+      <input type="text" id="address" placeholder="العنوان (اختياري إن استخدمت GPS)" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+      <button type="button" onclick="getLocationGPS()" class="w-full py-4 px-6 rounded-xl font-bold text-sm bg-gradient-to-l from-green-500 to-emerald-600 text-black shadow-[0_0_20px_rgba(0,255,102,.4)] transition-all flex items-center justify-center gap-3 border border-[var(--neon-green)] focus-ring">
+        <i class="fa-solid fa-location-crosshairs text-xl"></i>
+        <span>تحديد موقعي تلقائياً عبر GPS</span>
+      </button>
+      <p id="gps-status" class="text-xs text-gray-400 text-center font-bold">لم يتم تحديد الموقع بعد</p>
+      <p id="step2-error" class="hidden text-xs text-red-400 font-bold text-center"></p>
+      <div class="flex gap-3">
+        <button onclick="goStep(1)" class="w-1/3 py-4 bg-white/10 text-white font-black rounded-2xl focus-ring">رجوع</button>
+        <button onclick="goStep(3)" class="w-2/3 py-4 bg-[var(--neon-green)] text-black font-black rounded-2xl hover:scale-[1.02] transition focus-ring">التالي</button>
+      </div>
+    </div>
+
+    <!-- خطوة 3: التأكيد -->
+    <div id="step-3" class="space-y-4 hidden">
+      <h3 class="text-xl font-black text-center text-[var(--neon-green)] mb-4">مراجعة الطلب</h3>
+      <div id="review-box" class="glass-card rounded-2xl p-4 text-sm space-y-2"></div>
+      <div class="flex gap-3">
+        <button onclick="goStep(2)" class="w-1/3 py-4 bg-white/10 text-white font-black rounded-2xl focus-ring">رجوع</button>
         <button type="button" onclick="confirmOrder()" class="w-2/3 py-4 bg-[var(--neon-green)] text-black font-black text-lg rounded-2xl shadow-[0_0_20px_rgba(0,255,102,.4)] hover:scale-[1.02] transition-all focus-ring">تأكيد الطلب 🥷</button>
       </div>
     </div>
