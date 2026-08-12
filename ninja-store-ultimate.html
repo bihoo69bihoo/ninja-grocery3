@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NINJA STORE // نظام التوصيل الأسطوري</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Permanent+Marker&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+<style>
+:root{
+  --neon-green:#00ff66;
+  --neon-pink:#ff00ff;
+  --neon-orange:#ff6600;
+  --neon-blue:#00d9ff;
+  --carbon:#07070a;
+  --carbon-2:#0e0e13;
+  --glass:rgba(14,14,19,.86);
+  --line:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background-color:var(--carbon);
+  font-family:'Cairo',sans-serif;
+  color:#f2f2f5;
+  overflow-x:hidden;
+  position:relative;
+}
+.font-graffiti{font-family:'Permanent Marker',cursive;}
+.font-tech{font-family:'Orbitron',sans-serif;}
+.neon-glow{text-shadow:0 0 12px var(--neon-green), 0 0 30px rgba(0,255,102,.3);}
+.neon-glow-pink{text-shadow:0 0 12px var(--neon-pink), 0 0 30px rgba(255,0,255,.3);}
+.glass-card{background:var(--glass);backdrop-filter:blur(22px);border:1px solid var(--line);}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--carbon);}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--neon-green),var(--neon-blue));border-radius:10px;}
+.no-scrollbar::-webkit-scrollbar{display:none;}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none;}
+
+/* خلفية الجسيمات */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;}
+.grid-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,255,102,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,102,.035) 1px, transparent 1px);
+  background-size:44px 44px; mask-image:radial-gradient(circle at 50% 0%, black, transparent 75%);}
+
+.content{position:relative;z-index:1;}
+
+@keyframes pulse-eye{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.25);}}
+.ninja-eye{animation:pulse-eye 2s infinite;}
+
+/* عنوان جليتش */
+.glitch-wrap{position:relative;display:inline-block;}
+.glitch{position:relative;}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;overflow:hidden;}
+.glitch::before{color:var(--neon-pink);z-index:-1;animation:glitch1 3.2s infinite;}
+.glitch::after{color:var(--neon-blue);z-index:-2;animation:glitch2 3.6s infinite;}
+@keyframes glitch1{0%,92%,100%{transform:translate(0,0);opacity:0;}93%{transform:translate(-2px,1px);opacity:.7;}95%{transform:translate(2px,-1px);opacity:.7;}97%{opacity:0;}}
+@keyframes glitch2{0%,90%,100%{transform:translate(0,0);opacity:0;}91%{transform:translate(2px,-1px);opacity:.6;}94%{transform:translate(-2px,1px);opacity:.6;}96%{opacity:0;}}
+
+/* هيرو */
+.hero{position:relative;padding:110px 16px 30px;text-align:center;overflow:hidden;}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;z-index:0;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,102,.08);border:1px solid rgba(0,255,102,.35);padding:6px 16px;border-radius:999px;font-size:11px;font-weight:800;color:var(--neon-green);}
+.ticker-wrap{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.ticker{display:inline-block;padding:10px 0;animation:ticker 18s linear infinite;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;color:#8f8f9a;}
+@keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.product-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+@media (min-width:768px){.product-grid{grid-template-columns:repeat(4,1fr);gap:18px;}}
+
+.cat-btn{border:1px solid transparent;color:#a8a8b3;transition:.25s;}
+.cat-btn.active{border-color:var(--neon-green);color:var(--neon-green);box-shadow:0 0 18px rgba(0,255,102,.25) inset;}
+.cat-btn:hover{color:#fff;}
+
+/* بطاقة منتج ثلاثية الأبعاد */
+.tilt-card{transform-style:preserve-3d;transition:transform .15s ease, box-shadow .3s ease;}
+.tilt-card:hover{box-shadow:0 20px 40px -12px rgba(0,255,102,.25);}
+.tilt-img{transition:transform .5s ease;}
+.tilt-card:hover .tilt-img{transform:scale(1.12) rotate(1deg);}
+.stock-badge{font-size:9px;font-weight:800;padding:2px 8px;border-radius:999px;}
+.wish-btn{transition:.2s;}
+.wish-btn.active{color:var(--neon-pink);transform:scale(1.15);}
+.stars i{font-size:9px;color:#4a4a55;}
+.stars i.filled{color:var(--neon-orange);}
+
+.biting-btn{position:relative;background:linear-gradient(135deg,var(--neon-green),#00cc55);color:#000;font-weight:900;height:72px;overflow:hidden;border-radius:16px;transition:transform .15s ease;box-shadow:0 0 30px rgba(0,255,102,.25);}
+.biting-btn:active{transform:scale(.98);}
+.jaw{position:absolute;left:0;width:100%;height:0;background:#0a0a0c;display:flex;justify-content:space-around;transition:height .15s ease-in-out;z-index:10;}
+.jaw-top{top:0;align-items:flex-end;} .jaw-bottom{bottom:0;align-items:flex-start;}
+.tooth{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;}
+.jaw-top .tooth{border-top:13px solid #eee;margin-bottom:-1px;}
+.jaw-bottom .tooth{border-bottom:13px solid #eee;margin-top:-1px;}
+.biting-btn:hover .jaw{height:38%;}
+
+.fade-in{animation:fadeIn .35s cubic-bezier(.2,.8,.2,1);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.pop{animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(0);}70%{transform:scale(1.15);}100%{transform:scale(1);}}
+
+/* ماسكوت */
+.mascot{position:fixed;bottom:22px;right:22px;z-index:900;cursor:pointer;}
+.mascot-body{font-size:46px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(0,255,102,.55));}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-12px) rotate(-4deg);}}
+.mascot-bubble{position:absolute;bottom:64px;right:0;background:#101014;border:1px solid var(--neon-green);color:#fff;padding:8px 14px;border-radius:14px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s, transform .3s;transform:translateY(6px);}
+.mascot-bubble.show{opacity:1;transform:translateY(0);}
+
+.toast{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-10px);background:linear-gradient(135deg,var(--neon-green),#00cc88);color:#000;font-weight:800;padding:11px 22px;border-radius:14px;font-size:13px;z-index:1000;opacity:0;transition:opacity .3s, transform .3s;pointer-events:none;box-shadow:0 10px 30px rgba(0,255,102,.35);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* عداد الأرقام */
+.count-up{font-family:'Orbitron',sans-serif;}
+
+/* منطقة الفرز والفلاتر بالإدارة */
+.status-pill{font-size:10px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+.status-pending{background:rgba(255,102,0,.15);color:var(--neon-orange);border:1px solid rgba(255,102,0,.4);}
+.status-otw{background:rgba(0,217,255,.15);color:var(--neon-blue);border:1px solid rgba(0,217,255,.4);}
+.status-done{background:rgba(0,255,102,.15);color:var(--neon-green);border:1px solid rgba(0,255,102,.4);}
+
+/* شريط تقدم الخطوات */
+.step-dot{width:10px;height:10px;border-radius:50%;background:#333;transition:.3s;}
+.step-dot.active{background:var(--neon-green);box-shadow:0 0 10px var(--neon-green);}
+.step-line{flex:1;height:2px;background:#333;transition:.3s;}
+.step-line.active{background:var(--neon-green);}
+
+/* شاشة التتبع - طريق SVG */
+.road-wrap{position:relative;height:70px;}
+.ninja-marker{position:absolute;top:50%;font-size:26px;transform:translate(-50%,-50%);transition:left 1s linear;filter:drop-shadow(0 0 8px var(--neon-green));}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+}
+
+/* سكيلتون تحميل */
+.skeleton{background:linear-gradient(90deg,#161620 25%,#1e1e2a 37%,#161620 63%);background-size:400% 100%;animation:skeleton 1.4s ease infinite;}
+@keyframes skeleton{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
+
+.focus-ring:focus-visible{outline:2px solid var(--neon-green);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="grid-overlay"></div>
+
+<div class="content">
+
+<!-- ماسكوت -->
+<div class="mascot" onclick="mascotSpeak()">
+  <div id="mascot-bubble" class="mascot-bubble">أهلاً بك يا نينجا! 🥷</div>
+  <div class="mascot-body">🥷</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- الهيدر -->
+<header class="fixed top-0 w-full z-[100] glass-card px-4 py-3 flex justify-between items-center">
+  <div class="flex items-center gap-3">
+    <div class="relative w-11 h-11 bg-black rounded-full border-2 border-[var(--neon-green)] flex items-center justify-center overflow-hidden shrink-0">
+      <div class="flex gap-1.5 relative z-10">
+        <div class="w-1.5 h-1.5 bg-[var(--neon-green)] rounded-full ninja-eye shadow-[0_0_8px_#00ff66]"></div>
+        <div class="w-1.5 h-1.5 bg-[var(--neon-green)] rounded-full ninja-eye shadow-[0_0_8px_#00ff66]"></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="font-graffiti text-xl neon-glow leading-none">NINJA STORE</h1>
+      <p class="text-[9px] uppercase font-bold text-[var(--neon-green)] tracking-widest font-tech">FAST · SILENT · DELIVERED</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-4">
+    <button onclick="toggleWishlistPanel()" class="relative focus-ring">
+      <div id="wish-count" class="absolute -top-2 -right-2 bg-[var(--neon-pink)] text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold shadow-lg">0</div>
+      <i class="fa-solid fa-heart text-xl text-gray-400 hover:text-[var(--neon-pink)] transition"></i>
+    </button>
+    <button onclick="openAdmin()" class="text-[10px] font-bold text-gray-500 hover:text-white transition uppercase tracking-widest focus-ring">إدارة النظام</button>
+    <div class="relative cursor-pointer group focus-ring" onclick="toggleCart()" tabindex="0" role="button" aria-label="فتح السلة">
+      <div id="cart-count" class="absolute -top-2 -right-2 bg-[var(--neon-pink)] text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold shadow-lg">0</div>
+      <i class="fa-solid fa-cart-shopping text-2xl text-[var(--neon-green)] group-hover:scale-110 transition"></i>
+    </div>
+  </div>
+</header>
+
+<!-- الهيرو -->
+<section class="hero mt-14">
+  <div class="hero-orb w-72 h-72 bg-[var(--neon-green)] -top-10 -right-10"></div>
+  <div class="hero-orb w-64 h-64 bg-[var(--neon-pink)] top-20 -left-10"></div>
+  <div class="relative z-10">
+    <span class="hero-tag"><i class="fa-solid fa-bolt"></i> توصيل خلال 15 دقيقة</span>
+    <h2 class="glitch-wrap mt-4">
+      <span class="glitch font-graffiti text-4xl md:text-6xl neon-glow" data-text="تسوّق بصمت.. وصل بسرعة">تسوّق بصمت.. وصل بسرعة</span>
+    </h2>
+    <p class="text-gray-400 text-sm mt-3 max-w-md mx-auto">كل ما تحتاجه من البقالة، يصل إليك بخفة نينجا وسرعة البرق.</p>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker-content"></div>
+</div>
+
+<!-- الأقسام -->
+<nav class="px-4 overflow-x-auto no-scrollbar py-4 flex gap-3">
+  <button data-cat="all" onclick="filterCat('all',this)" class="cat-btn active glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">✨ الكل</button>
+  <button data-cat="veg" onclick="filterCat('veg',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🥬 خضروات وفواكه</button>
+  <button data-cat="dairy" onclick="filterCat('dairy',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🥛 ألبان وبيض</button>
+  <button data-cat="grains" onclick="filterCat('grains',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🌾 حبوب</button>
+  <button data-cat="juice" onclick="filterCat('juice',this)" class="cat-btn glass-card px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap focus-ring">🧃 عصائر</button>
+</nav>
+
+<!-- البحث والفرز -->
+<div class="px-4 mb-3 flex gap-2">
+  <div class="relative flex-grow">
+    <i class="fa-solid fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+    <input id="search-input" oninput="renderProducts()" type="text" placeholder="ابحث عن منتج..." class="w-full bg-white/5 border border-white/10 rounded-xl py-3 pr-10 pl-4 text-sm outline-none focus:border-[var(--neon-green)] focus-ring">
+  </div>
+  <select id="sort-select" onchange="renderProducts()" class="bg-white/5 border border-white/10 rounded-xl px-3 text-xs outline-none focus:border-[var(--neon-green)] focus-ring">
+    <option value="default">ترتيب افتراضي</option>
+    <option value="price-asc">السعر: الأقل أولاً</option>
+    <option value="price-desc">السعر: الأعلى أولاً</option>
+    <option value="rating">الأعلى تقييماً</option>
+  </select>
+</div>
+
+<!-- المنتجات -->
+<main class="px-4 pb-24">
+  <div id="product-grid" class="product-grid"></div>
+  <p id="empty-state" class="hidden text-center text-gray-500 text-sm py-16">لا توجد منتجات مطابقة لبحثك 🥷</p>
+</main>
+
+<!-- مودال المعاينة السريعة -->
+<div id="quickview-modal" class="fixed inset-0 z-[180] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/85 backdrop-blur-sm" onclick="closeQuickview()"></div>
+  <div id="quickview-content" class="relative glass-card w-full max-w-md rounded-3xl p-6 pop"></div>
+</div>
+
+<!-- لوحة المفضلة -->
+<div id="wishlist-overlay" class="fixed inset-0 bg-black/80 z-[150] hidden backdrop-blur-sm" onclick="toggleWishlistPanel()"></div>
+<div id="wishlist-drawer" class="fixed top-0 left-0 h-full w-full max-w-sm glass-card z-[160] -translate-x-full transition-transform duration-300 flex flex-col">
+  <div class="p-6 border-b border-white/10 flex justify-between items-center">
+    <h2 class="font-graffiti text-2xl text-[var(--neon-pink)]">المفضلة</h2>
+    <button onclick="toggleWishlistPanel()" class="text-2xl text-gray-400 hover:text-white leading-none focus-ring">&times;</button>
+  </div>
+  <div id="wishlist-items" class="flex-grow overflow-y-auto p-4 space-y-3 no-scrollbar"></div>
+</div>
+
+<!-- سلة التسوق -->
+<div id="cart-overlay" class="fixed inset-0 bg-black/80 z-[150] hidden backdrop-blur-sm" onclick="toggleCart()"></div>
+<div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md glass-card z-[160] translate-x-full transition-transform duration-300 flex flex-col">
+  <div class="p-6 border-b border-white/10 flex justify-between items-center">
+    <h2 class="font-graffiti text-2xl text-[var(--neon-green)]">سلتك</h2>
+    <button onclick="toggleCart()" class="text-2xl text-gray-400 hover:text-white leading-none focus-ring">&times;</button>
+  </div>
+  <div id="cart-items" class="flex-grow overflow-y-auto p-4 space-y-3 no-scrollbar"></div>
+  <div class="p-6 bg-black/40 border-t border-white/10 space-y-3">
+    <div class="flex justify-between text-sm"><span class="text-gray-400">المجموع الفرعي</span><span id="subtotal" class="font-tech">0.00 د.ج</span></div>
+    <div class="flex justify-between text-sm text-[var(--neon-orange)] font-bold"><span>رسوم التوصيل</span><span id="delivery-fee" class="font-tech">0.00 د.ج</span></div>
+    <div class="flex justify-between text-xl font-black neon-glow pt-2 border-t border-white/10"><span>الإجمالي</span><span id="total-price" class="font-tech">0.00 د.ج</span></div>
+    <button onclick="openCheckout()" class="biting-btn w-full mt-3 focus-ring">
+      <div class="jaw jaw-top"><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div></div>
+      إتمام الطلب
+      <div class="jaw jaw-bottom"><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div><div class="tooth"></div></div>
+    </button>
+  </div>
+</div>
+
+<!-- مودال الطلب -->
+<div id="checkout-modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/90 backdrop-blur-md" onclick="closeCheckout()"></div>
+  <div class="relative glass-card w-full max-w-lg rounded-3xl p-6 md:p-8 max-h-[90vh] overflow-y-auto no-scrollbar">
+
+    <!-- شريط الخطوات -->
+    <div class="flex items-center mb-8 px-2">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+
+    <!-- خطوة 1: البيانات -->
+    <div id="step-1" class="space-y-4">
+      <h3 class="text-xl font-black text-center text-[var(--neon-green)] mb-4">بياناتك</h3>
+      <div class="grid grid-cols-2 gap-4">
+        <input type="text" id="fname" placeholder="الاسم الأول" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+        <input type="text" id="lname" placeholder="اللقب" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+      </div>
+      <input type="tel" id="phone" placeholder="رقم الهاتف" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+      <p id="step1-error" class="hidden text-xs text-red-400 font-bold text-center"></p>
+      <button onclick="goStep(2)" class="w-full py-4 bg-[var(--neon-green)] text-black font-black rounded-2xl hover:scale-[1.02] transition focus-ring">التالي</button>
+    </div>
+
+    <!-- خطوة 2: الموقع -->
+    <div id="step-2" class="space-y-4 hidden">
+      <h3 class="text-xl font-black text-center text-[var(--neon-green)] mb-4">موقع التوصيل</h3>
+      <input type="text" id="address" placeholder="العنوان (اختياري إن استخدمت GPS)" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-[var(--neon-green)] text-white focus-ring">
+      <button type="button" onclick="getLocationGPS()" class="w-full py-4 px-6 rounded-xl font-bold text-sm bg-gradient-to-l from-green-500 to-emerald-600 text-black shadow-[0_0_20px_rgba(0,255,102,.4)] transition-all flex items-center justify-center gap-3 border border-[var(--neon-green)] focus-ring">
+        <i class="fa-solid fa-location-crosshairs text-xl"></i>
+        <span>تحديد موقعي تلقائياً عبر GPS</span>
+      </button>
+      <p id="gps-status" class="text-xs text-gray-400 text-center font-bold">لم يتم تحديد الموقع بعد</p>
+      <p id="step2-error" class="hidden text-xs text-red-400 font-bold text-center"></p>
+      <div class="flex gap-3">
+        <button onclick="goStep(1)" class="w-1/3 py-4 bg-white/10 text-white font-black rounded-2xl focus-ring">رجوع</button>
+        <button onclick="goStep(3)" class="w-2/3 py-4 bg-[var(--neon-green)] text-black font-black rounded-2xl hover:scale-[1.02] transition focus-ring">التالي</button>
+      </div>
+    </div>
+
+    <!-- خطوة 3: التأكيد -->
+    <div id="step-3" class="space-y-4 hidden">
+      <h3 class="text-xl font-black text-center text-[var(--neon-green)] mb-4">مراجعة الطلب</h3>
+      <div id="review-box" class="glass-card rounded-2xl p-4 text-sm space-y-2"></div>
+      <div class="flex gap-3">
+        <button onclick="goStep(2)" class="w-1/3 py-4 bg-white/10 text-white font-black rounded-2xl focus-ring">رجوع</button>
+        <button type="button" onclick="confirmOrder()" class="w-2/3 py-4 bg-[var(--neon-green)] text-black font-black text-lg rounded-2xl shadow-[0_0_20px_rgba(0,255,102,.4)] hover:scale-[1.02] transition-all focus-ring">تأكيد الطلب 🥷</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة التتبع -->
+<div id="tracking-screen" class="fixed inset-0 z-[300] hidden bg-black/95 flex items-center justify-center p-4"></div>
+
+<!-- بوابة الإدارة -->
+<div id="admin-modal" class="fixed inset-0 z-[250] hidden glass-card backdrop-blur-2xl overflow-y-auto">
+  <div id="admin-login-view" class="min-h-full flex items-center justify-center p-6">
+    <div class="bg-black/60 p-8 md:p-10 rounded-[2rem] border border-[var(--neon-orange)]/30 max-w-sm w-full text-center">
+      <i class="fa-solid fa-user-shield text-4xl text-[var(--neon-orange)] mb-6"></i>
+      <h2 class="font-graffiti text-2xl mb-6">دخول الإدارة</h2>
+      <input type="email" id="adm-user" placeholder="البريد الإلكتروني" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl mb-4 outline-none focus:border-[var(--neon-orange)] text-white focus-ring">
+      <input type="password" id="adm-pass" placeholder="كلمة المرور" class="w-full bg-white/5 border border-white/10 p-4 rounded-xl mb-4 outline-none focus:border-[var(--neon-orange)] text-white focus-ring">
+      <p id="admin-error" class="hidden text-xs text-red-400 font-bold mb-4">بيانات الدخول غير صحيحة</p>
+      <button onclick="handleAdminLogin()" class="w-full bg-[var(--neon-orange)] text-black font-black py-4 rounded-xl hover:brightness-110 focus-ring">دخول</button>
+      <button onclick="closeAdmin()" class="mt-4 text-xs opacity-50 uppercase font-bold tracking-widest focus-ring">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="admin-dashboard-view" class="hidden p-5 md:p-10 min-h-screen">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+      <div>
+        <h2 class="font-graffiti text-3xl md:text-4xl text-[var(--neon-green)] leading-none mb-1">مركز القيادة</h2>
+        <p class="text-xs text-gray-500 font-bold uppercase tracking-widest font-tech">COMMAND CENTER</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="exportCSV()" class="bg-[var(--neon-blue)]/10 text-[var(--neon-blue)] border border-[var(--neon-blue)]/30 px-5 py-2 rounded-xl text-xs font-bold hover:bg-[var(--neon-blue)] hover:text-black transition focus-ring">تصدير CSV</button>
+        <button onclick="wipeDatabase()" class="bg-red-600/10 text-red-400 border border-red-600/30 px-5 py-2 rounded-xl text-xs font-bold hover:bg-red-600 hover:text-white transition focus-ring">مسح السجلات</button>
+        <button onclick="adminLogout()" class="bg-white text-black px-5 py-2 rounded-xl text-xs font-bold hover:bg-[var(--neon-pink)] hover:text-white transition focus-ring">خروج</button>
+      </div>
+    </div>
+
+    <!-- بطاقات إحصائيات -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="glass-card p-5 rounded-2xl border-r-4 border-[var(--neon-green)]">
+        <p class="text-[10px] font-black uppercase text-gray-500 mb-2">مبيعات اليوم</p>
+        <h4 id="today-revenue" class="text-2xl md:text-3xl font-black text-white count-up">0.00</h4>
+      </div>
+      <div class="glass-card p-5 rounded-2xl border-r-4 border-[var(--neon-pink)]">
+        <p class="text-[10px] font-black uppercase text-gray-500 mb-2">طلبات اليوم</p>
+        <h4 id="today-orders" class="text-2xl md:text-3xl font-black text-white count-up">0</h4>
+      </div>
+      <div class="glass-card p-5 rounded-2xl border-r-4 border-[var(--neon-orange)]">
+        <p class="text-[10px] font-black uppercase text-gray-500 mb-2">رسوم التوصيل</p>
+        <h4 id="total-delivery-fees" class="text-2xl md:text-3xl font-black text-white count-up">0.00</h4>
+      </div>
+      <div class="glass-card p-5 rounded-2xl border-r-4 border-[var(--neon-blue)]">
+        <p class="text-[10px] font-black uppercase text-gray-500 mb-2">كل الطلبات</p>
+        <h4 id="all-orders-count" class="text-2xl md:text-3xl font-black text-white count-up">0</h4>
+      </div>
+    </div>
+
+    <!-- الرسوم البيانية -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+      <div class="glass-card p-5 rounded-2xl md:col-span-2">
+        <p class="text-xs font-black uppercase text-gray-400 mb-3">إيرادات آخر 7 أيام</p>
+        <canvas id="revenue-chart" height="140"></canvas>
+      </div>
+      <div class="glass-card p-5 rounded-2xl flex flex-col">
+        <p class="text-xs font-black uppercase text-gray-400 mb-3">المبيعات حسب الفئة</p>
+        <canvas id="category-chart" height="140"></canvas>
+      </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+      <h3 class="font-graffiti text-2xl text-white">سجل الطلبات</h3>
+      <input id="admin-search" oninput="renderAdminStats()" type="text" placeholder="ابحث برقم الطلب أو الاسم..." class="bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-xs outline-none focus:border-[var(--neon-green)] w-full md:w-64 focus-ring">
+    </div>
+
+    <div class="glass-card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-sm min-w-[800px]">
+          <thead class="bg-white/5 border-b border-white/10 text-[10px] uppercase font-black tracking-widest text-gray-500">
+            <tr>
+              <th class="p-4">رقم الطلب</th>
+              <th class="p-4">العميل / الهاتف</th>
+              <th class="p-4">العنوان / GPS</th>
+              <th class="p-4">المنتجات</th>
+              <th class="p-4">القيمة</th>
+              <th class="p-4">الحالة</th>
+              <th class="p-4">التاريخ</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-list" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+      <p id="admin-orders-empty" class="hidden text-center text-gray-500 text-sm py-10">لا توجد طلبات مسجلة بعد</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+/* ================= بيانات المنتجات ================= */
+const PRODUCTS = [
+  {id:1,name:"طماطم طازجة",price:150,cat:"veg",rating:4,stock:22,img:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400"},
+  {id:2,name:"حليب طازج 1 لتر",price:110,cat:"dairy",rating:5,stock:6,img:"https://images.unsplash.com/photo-1550583724-125581fe2f8a?w=400"},
+  {id:3,name:"بيض بلدي (30 حبة)",price:650,cat:"dairy",rating:5,stock:14,img:"https://images.unsplash.com/photo-1506976785307-8732e854ad03?w=400"},
+  {id:4,name:"مكرونة إيطالية",price:80,cat:"grains",rating:4,stock:40,img:"https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=400"},
+  {id:5,name:"عصير برتقال طبيعي",price:250,cat:"juice",rating:4,stock:9,img:"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400"},
+  {id:6,name:"أرز أسمر فاخر",price:350,cat:"grains",rating:5,stock:18,img:"https://images.unsplash.com/photo-1512339183232-73ee3087b3f0?w=400"},
+  {id:7,name:"تفاح أحمر",price:400,cat:"veg",rating:4,stock:5,img:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400"},
+  {id:8,name:"شيبس بطاطا",price:180,cat:"veg",rating:3,stock:31,img:"https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400"},
+];
+
+let cart = [];
+let wishlist = [];
+let currentCat = 'all';
+let gpsCoords = null;
+let orders = [];
+let revenueChart = null, categoryChart = null;
+const ADMIN_EMAIL = "bihoo162@gmail.com";
+const ADMIN_PASS = "nouh1234";
+const ORDERS_KEY = "orders";
+
+/* ================= تخزين الطلبات ================= */
+async function loadOrders() {
+  try {
+    const res = await window.storage.get(ORDERS_KEY, true);
+    orders = res && res.value ? JSON.parse(res.value) : [];
+  } catch (e) { orders = []; }
+}
+async function saveOrders() {
+  try { await window.storage.set(ORDERS_KEY, JSON.stringify(orders), true); }
+  catch (e) { console.error('تعذر حفظ الطلب', e); }
+}
+
+/* ================= خلفية الجسيمات ================= */
+function initParticles() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function makeParticles() {
+    particles = Array.from({length: reduced ? 0 : 46}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      r: Math.random()*1.8+0.6,
+      vy: Math.random()*0.35+0.08,
+      vx: (Math.random()-0.5)*0.15,
+      c: Math.random() > 0.5 ? '0,255,102' : '255,0,255',
+      a: Math.random()*0.5+0.15
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p => {
+      p.y -= p.vy; p.x += p.vx;
+      if (p.y < -10) { p.y = h+10; p.x = Math.random()*w; }
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', () => { resize(); makeParticles(); });
+  resize(); makeParticles();
+  if (!reduced) tick();
+}
+
+/* ================= الشريط المتحرك ================= */
+function initTicker() {
+  const msgs = ["⚡ توصيل خلال 15 دقيقة", "🥷 خصم 10% على أول طلب", "🍅 منتجات طازجة يومياً", "📍 تتبع طلبك مباشرة عبر GPS", "🔥 عروض حصرية كل أسبوع"];
+  const text = (msgs.join('   •   ') + '   •   ').repeat(2);
+  document.getElementById('ticker-content').innerText = text;
+}
+
+/* ================= الماسكوت والتوست ================= */
+const mascotMsgs = ["أهلاً يا نينجا! 🥷","تصفح وأضف ما يعجبك!","التوصيل سريع كالبرق ⚡","هل أعجبك المتجر؟","لا تنسَ مفضلتك ❤️"];
+function mascotSpeak() {
+  const b = document.getElementById('mascot-bubble');
+  b.innerText = mascotMsgs[Math.floor(Math.random()*mascotMsgs.length)];
+  b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'), 2200);
+}
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+/* ================= المنتجات ================= */
+function renderProducts() {
+  const grid = document.getElementById('product-grid');
+  const empty = document.getElementById('empty-state');
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const sort = document.getElementById('sort-select').value;
+
+  let items = currentCat === 'all' ? [...PRODUCTS] : PRODUCTS.filter(p => p.cat === currentCat);
+  if (q) items = items.filter(p => p.name.toLowerCase().includes(q));
+  if (sort === 'price-asc') items.sort((a,b) => a.price - b.price);
+  if (sort === 'price-desc') items.sort((a,b) => b.price - a.price);
+  if (sort === 'rating') items.sort((a,b) => b.rating - a.rating);
+
+  if (items.length === 0) { grid.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+
+  grid.innerHTML = items.map(p => `
+    <div class="glass-card rounded-2xl p-3 flex flex-col fade-in tilt-card" onmousemove="tiltCard(event,this)" onmouseleave="untiltCard(this)">
+      <div class="relative h-32 md:h-40 rounded-xl overflow-hidden mb-3 cursor-pointer" onclick="openQuickview(${p.id})">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" class="tilt-img w-full h-full object-cover">
+        ${p.stock <= 8 ? `<span class="stock-badge absolute top-2 right-2 bg-red-500/90 text-white">متبقي ${p.stock} فقط</span>` : ''}
+        <button aria-label="أضف للمفضلة" onclick="event.stopPropagation(); toggleWishlist(${p.id})" class="wish-btn ${wishlist.includes(p.id)?'active':''} absolute top-2 left-2 w-7 h-7 bg-black/50 rounded-full flex items-center justify-center text-white text-xs">
+          <i class="fa-solid fa-heart"></i>
+        </button>
+      </div>
+      <h3 class="font-bold text-xs md:text-sm line-clamp-1 mb-1">${p.name}</h3>
+      <div class="stars flex gap-0.5 mb-2">${starIcons(p.rating)}</div>
+      <div class="mt-auto flex justify-between items-center">
+        <span class="text-[var(--neon-green)] font-black text-xs md:text-base font-tech">${p.price} د.ج</span>
+        <button aria-label="أضف ${p.name} إلى السلة" onclick="addToCart(${p.id}, event)" class="bg-[var(--neon-green)] text-black w-8 h-8 rounded-lg flex items-center justify-center hover:scale-110 active:scale-95 transition focus-ring">
+          <i class="fa-solid fa-plus text-xs"></i>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+function starIcons(rating) {
+  return Array.from({length:5}, (_,i) => `<i class="fa-solid fa-star ${i<rating?'filled':''}"></i>`).join('');
+}
+function catLabel(cat) { return {veg:"خضروات وفواكه",dairy:"ألبان وبيض",grains:"حبوب",juice:"عصائر"}[cat] || cat; }
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+function tiltCard(e, el) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  const rx = ((y / r.height) - 0.5) * -8;
+  const ry = ((x / r.width) - 0.5) * 8;
+  el.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+}
+function untiltCard(el) { el.style.transform = ''; }
+
+/* ================= معاينة سريعة ================= */
+function openQuickview(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const modal = document.getElementById('quickview-modal');
+  document.getElementById('quickview-content').innerHTML = `
+    <button onclick="closeQuickview()" class="absolute top-4 left-4 text-2xl text-gray-400 hover:text-white focus-ring">&times;</button>
+    <div class="h-48 rounded-2xl overflow-hidden mb-4"><img src="${p.img}" class="w-full h-full object-cover"></div>
+    <h3 class="font-black text-lg mb-1">${p.name}</h3>
+    <p class="text-xs opacity-50 uppercase font-black mb-2">${catLabel(p.cat)}</p>
+    <div class="stars flex gap-0.5 mb-3">${starIcons(p.rating)}</div>
+    <p class="text-xs text-gray-400 mb-4">${p.stock <= 8 ? `⚠️ الكمية محدودة: متبقي ${p.stock} قطعة فقط` : 'متوفر بكمية جيدة'}</p>
+    <div class="flex justify-between items-center">
+      <span class="text-[var(--neon-green)] font-black text-2xl font-tech">${p.price} د.ج</span>
+      <button onclick="addToCart(${p.id}, event); closeQuickview();" class="bg-[var(--neon-green)] text-black px-6 py-3 rounded-xl font-bold focus-ring">أضف للسلة</button>
+    </div>`;
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+}
+function closeQuickview() {
+  const modal = document.getElementById('quickview-modal');
+  modal.classList.add('hidden'); modal.classList.remove('flex');
+}
+
+/* ================= المفضلة ================= */
+function toggleWishlist(id) {
+  if (wishlist.includes(id)) wishlist = wishlist.filter(x => x !== id);
+  else { wishlist.push(id); showToast('أُضيف إلى المفضلة ❤️'); }
+  document.getElementById('wish-count').innerText = wishlist.length;
+  renderProducts();
+  renderWishlist();
+}
+function renderWishlist() {
+  const cont = document.getElementById('wishlist-items');
+  if (wishlist.length === 0) { cont.innerHTML = `<p class="text-center text-gray-500 text-sm py-10">لا توجد عناصر في المفضلة</p>`; return; }
+  cont.innerHTML = wishlist.map(id => {
+    const p = PRODUCTS.find(x => x.id === id);
+    return `
+    <div class="glass-card p-3 rounded-xl flex gap-3 items-center fade-in">
+      <img src="${p.img}" class="w-12 h-12 rounded-lg object-cover shrink-0">
+      <div class="flex-grow min-w-0"><h4 class="font-bold text-xs truncate">${p.name}</h4><p class="text-[10px] text-[var(--neon-green)] font-tech">${p.price} د.ج</p></div>
+      <button onclick="addToCart(${p.id}, event)" class="bg-[var(--neon-green)] text-black w-8 h-8 rounded-lg text-xs shrink-0 focus-ring"><i class="fa-solid fa-cart-plus"></i></button>
+      <button onclick="toggleWishlist(${p.id})" class="text-gray-500 hover:text-red-400 shrink-0 focus-ring"><i class="fa-solid fa-trash text-xs"></i></button>
+    </div>`;
+  }).join('');
+}
+function toggleWishlistPanel() {
+  const dr = document.getElementById('wishlist-drawer');
+  const ov = document.getElementById('wishlist-overlay');
+  const isOpen = !dr.classList.contains('-translate-x-full');
+  dr.classList.toggle('-translate-x-full', isOpen);
+  ov.classList.toggle('hidden', isOpen);
+  if (!isOpen) renderWishlist();
+}
+
+/* ================= السلة ================= */
+function toggleCart() {
+  const dr = document.getElementById('cart-drawer');
+  const ov = document.getElementById('cart-overlay');
+  const isOpen = !dr.classList.contains('translate-x-full');
+  dr.classList.toggle('translate-x-full', isOpen);
+  ov.classList.toggle('hidden', isOpen);
+}
+function addToCart(id, evt) {
+  const prod = PRODUCTS.find(p => p.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({...prod, qty: 1});
+  updateCart();
+  showToast(`تمت إضافة ${prod.name} 🛒`);
+  flyToCart(evt);
+  const badge = document.getElementById('cart-count');
+  badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
+}
+function flyToCart(evt) {
+  if (!evt || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cartIcon = document.querySelector('.fa-cart-shopping');
+  if (!cartIcon) return;
+  const start = evt.target.getBoundingClientRect();
+  const end = cartIcon.getBoundingClientRect();
+  const dot = document.createElement('div');
+  dot.style.cssText = `position:fixed;z-index:500;left:${start.left}px;top:${start.top}px;width:14px;height:14px;background:var(--neon-green);border-radius:50%;box-shadow:0 0 12px var(--neon-green);pointer-events:none;transition:all .6s cubic-bezier(.2,.8,.2,1);`;
+  document.body.appendChild(dot);
+  requestAnimationFrame(() => {
+    dot.style.left = end.left + 'px';
+    dot.style.top = end.top + 'px';
+    dot.style.opacity = '0.3';
+    dot.style.transform = 'scale(.3)';
+  });
+  setTimeout(() => dot.remove(), 650);
+}
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty < 1) cart = cart.filter(c => c.id !== id);
+  updateCart();
+}
+function updateCart() {
+  const totalQty = cart.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('cart-count').innerText = totalQty;
+  const cont = document.getElementById('cart-items');
+
+  if (cart.length === 0) {
+    cont.innerHTML = `<p class="text-center text-gray-500 text-sm py-10">سلتك فارغة</p>`;
+  } else {
+    cont.innerHTML = cart.map(i => `
+      <div class="glass-card p-3 rounded-xl flex gap-3 items-center fade-in">
+        <img src="${i.img}" alt="${i.name}" class="w-12 h-12 rounded-lg object-cover shrink-0">
+        <div class="flex-grow min-w-0">
+          <h4 class="font-bold text-xs truncate">${i.name}</h4>
+          <p class="text-[10px] opacity-50 font-tech">${i.price} د.ج × ${i.qty}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button aria-label="إنقاص الكمية" onclick="changeQty(${i.id}, -1)" class="w-7 h-7 border border-white/10 rounded hover:border-[var(--neon-green)] focus-ring">-</button>
+          <span class="text-xs font-bold w-4 text-center">${i.qty}</span>
+          <button aria-label="زيادة الكمية" onclick="changeQty(${i.id}, 1)" class="w-7 h-7 border border-white/10 rounded hover:border-[var(--neon-green)] focus-ring">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const sub = cart.reduce((s,i) => s + i.price*i.qty, 0);
+  let fee = totalQty > 0 ? 200 + (totalQty * 10) : 0;
+  if (totalQty > 10) fee = 150;
+
+  document.getElementById('subtotal').innerText = sub.toFixed(2) + ' د.ج';
+  document.getElementById('delivery-fee').innerText = fee.toFixed(2) + ' د.ج';
+  document.getElementById('total-price').innerText = (sub + fee).toFixed(2) + ' د.ج';
+}
+
+/* ================= الدفع متعدد الخطوات ================= */
+function openCheckout() {
+  if (cart.length === 0) { showToast('السلة فارغة!'); return; }
+  goStep(1);
+  const modal = document.getElementById('checkout-modal');
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+}
+function closeCheckout() {
+  document.getElementById('checkout-modal').classList.add('hidden');
+  document.getElementById('checkout-modal').classList.remove('flex');
+}
+function goStep(step) {
+  if (step === 2) {
+    const fname = document.getElementById('fname').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const err = document.getElementById('step1-error');
+    if (!fname || !phone) { err.innerText = 'الرجاء إدخال الاسم ورقم الهاتف.'; err.classList.remove('hidden'); return; }
+    err.classList.add('hidden');
+  }
+  if (step === 3) {
+    const address = document.getElementById('address').value.trim();
+    const err = document.getElementById('step2-error');
+    if (!address && !gpsCoords) { err.innerText = 'أدخل عنواناً أو حدد موقعك عبر GPS.'; err.classList.remove('hidden'); return; }
+    err.classList.add('hidden');
+    buildReview();
+  }
+  [1,2,3].forEach(n => {
+    document.getElementById('step-'+n).classList.toggle('hidden', n !== step);
+    document.getElementById('dot-'+n).classList.toggle('active', n <= step);
+  });
+  document.getElementById('line-1').classList.toggle('active', step >= 2);
+  document.getElementById('line-2').classList.toggle('active', step >= 3);
+}
+function buildReview() {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  document.getElementById('review-box').innerHTML = `
+    <div class="flex justify-between"><span class="text-gray-400">الاسم</span><span>${fname} ${lname}</span></div>
+    <div class="flex justify-between"><span class="text-gray-400">الهاتف</span><span class="font-tech">${phone}</span></div>
+    <div class="flex justify-between"><span class="text-gray-400">الموقع</span><span>${gpsCoords ? 'عبر GPS ✅' : address}</span></div>
+    <div class="flex justify-between border-t border-white/10 pt-2 mt-2"><span class="text-gray-400">الإجمالي</span><span class="text-[var(--neon-green)] font-black font-tech">${document.getElementById('total-price').innerText}</span></div>
+  `;
+}
+function getLocationGPS() {
+  const status = document.getElementById('gps-status');
+  if (!navigator.geolocation) { status.innerText = "متصفحك لا يدعم تحديد الموقع"; status.style.color = "#ff0055"; return; }
+  status.innerText = "⏳ جاري تحديد الموقع...";
+  status.style.color = "#ff6600";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      gpsCoords = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+      status.innerHTML = `✅ تم التحديد: ${gpsCoords.lat.toFixed(4)}, ${gpsCoords.lng.toFixed(4)}`;
+      status.style.color = "#00ff66";
+    },
+    () => { status.innerText = "❌ تعذر تحديد الموقع. تأكد من تفعيل GPS ومنح الإذن."; status.style.color = "#ff0055"; },
+    {enableHighAccuracy: true, timeout: 10000}
+  );
+}
+
+async function confirmOrder() {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+
+  const order = {
+    id: 'NJ' + Date.now().toString().slice(-6),
+    name: `${fname} ${lname}`.trim(),
+    phone,
+    address: address || null,
+    gps: gpsCoords,
+    items: cart.map(i => `${i.qty}× ${i.name}`).join('، '),
+    itemsList: cart.map(i => ({name:i.name, cat:i.cat, qty:i.qty, price:i.price})),
+    subtotal: cart.reduce((s,i)=>s+i.price*i.qty,0),
+    delivery: parseFloat(document.getElementById('delivery-fee').innerText),
+    total: parseFloat(document.getElementById('total-price').innerText),
+    status: 'pending',
+    date: new Date().toLocaleDateString('en-GB'),
+    fullDate: new Date().toISOString()
+  };
+
+  orders.push(order);
+  await saveOrders();
+
+  closeCheckout();
+  document.getElementById('cart-drawer').classList.add('translate-x-full');
+  document.getElementById('cart-overlay').classList.add('hidden');
+
+  cart = []; gpsCoords = null;
+  updateCart();
+  ['fname','lname','phone','address'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('gps-status').innerText = 'لم يتم تحديد الموقع بعد';
+  document.getElementById('gps-status').style.color = '';
+
+  fireConfetti();
+  showTrackingScreen(order.id);
+}
+
+function fireConfetti() {
+  if (typeof confetti !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  confetti({particleCount:100, spread:80, origin:{y:0.6}, colors:['#00ff66','#ff00ff','#00d9ff']});
+}
+
+function showTrackingScreen(orderId) {
+  const el = document.getElementById('tracking-screen');
+  el.classList.remove('hidden'); el.classList.add('flex');
+  el.innerHTML = `
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-[var(--neon-green)]/40 text-center">
+      <div class="text-[var(--neon-green)] text-5xl mb-4"><i class="fa-solid fa-person-biking"></i></div>
+      <h2 class="text-2xl font-black text-[var(--neon-green)] mb-1">تم تسجيل طلبك بنجاح!</h2>
+      <p class="text-gray-400 text-xs mb-6 font-tech">رقم الطلب: ${orderId}</p>
+      <div class="road-wrap mb-2">
+        <div class="absolute left-0 right-0 top-1/2 h-1 bg-white/10 rounded-full"></div>
+        <div id="ninja-marker" class="ninja-marker" style="left:0%">🥷</div>
+        <i class="fa-solid fa-house-chimney absolute left-0 top-1/2 -translate-y-1/2 text-gray-500 text-lg"></i>
+        <i class="fa-solid fa-location-dot absolute right-0 top-1/2 -translate-y-1/2 text-[var(--neon-green)] text-lg"></i>
+      </div>
+      <div class="bg-black/60 border border-white/10 rounded-2xl p-4 mb-6 mt-4">
+        <span class="block text-xs text-gray-400 mb-1">الوقت المتبقي للوصول</span>
+        <div id="countdown-timer" class="text-4xl font-black text-[var(--neon-orange)] font-tech">15:00</div>
+      </div>
+      <button onclick="closeTracking()" class="w-full py-3 bg-[var(--neon-green)] text-black font-bold rounded-xl focus-ring">العودة للرئيسية</button>
+    </div>`;
+
+  let timeLeft = 15*60;
+  const total = timeLeft;
+  const interval = setInterval(() => {
+    const m = Math.floor(timeLeft/60), s = timeLeft%60;
+    const disp = document.getElementById('countdown-timer');
+    const marker = document.getElementById('ninja-marker');
+    if (!disp) { clearInterval(interval); return; }
+    disp.innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (marker) marker.style.left = (((total - timeLeft) / total) * 92) + '%';
+    if (timeLeft <= 0) { clearInterval(interval); disp.innerText = "وصل الطلب! 🥷"; fireConfetti(); }
+    timeLeft--;
+  }, 1000);
+  el.dataset.intervalId = interval;
+}
+function closeTracking() {
+  const el = document.getElementById('tracking-screen');
+  if (el.dataset.intervalId) clearInterval(Number(el.dataset.intervalId));
+  el.classList.add('hidden'); el.classList.remove('flex');
+  el.innerHTML = '';
+}
+
+/* ================= الإدارة ================= */
+function openAdmin() { document.getElementById('admin-modal').classList.remove('hidden'); }
+function closeAdmin() { document.getElementById('admin-modal').classList.add('hidden'); }
+function handleAdminLogin() {
+  const u = document.getElementById('adm-user').value.trim();
+  const p = document.getElementById('adm-pass').value;
+  const err = document.getElementById('admin-error');
+  if (u === ADMIN_EMAIL && p === ADMIN_PASS) {
+    err.classList.add('hidden');
+    document.getElementById('admin-login-view').classList.add('hidden');
+    document.getElementById('admin-dashboard-view').classList.remove('hidden');
+    renderAdminStats();
+  } else { err.classList.remove('hidden'); }
+}
+function adminLogout() {
+  document.getElementById('admin-login-view').classList.remove('hidden');
+  document.getElementById('admin-dashboard-view').classList.add('hidden');
+  document.getElementById('adm-user').value = '';
+  document.getElementById('adm-pass').value = '';
+  closeAdmin();
+}
+function animateCount(el, target, isMoney) {
+  const start = 0, duration = 700, startTime = performance.now();
+  function tick(now) {
+    const p = Math.min((now - startTime) / duration, 1);
+    const val = start + (target - start) * (1 - Math.pow(1-p, 3));
+    el.innerText = isMoney ? val.toFixed(2) : Math.round(val);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+async function setOrderStatus(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (o) { o.status = status; await saveOrders(); renderAdminStats(); }
+}
+function statusLabel(s) { return {pending:'قيد التجهيز', otw:'في الطريق', done:'تم التسليم'}[s] || 'قيد التجهيز'; }
+function statusClass(s) { return {pending:'status-pending', otw:'status-otw', done:'status-done'}[s] || 'status-pending'; }
+
+function renderAdminStats() {
+  const today = new Date().toLocaleDateString('en-GB');
+  const todayOrders = orders.filter(o => o.date === today);
+  const q = document.getElementById('admin-search').value.trim().toLowerCase();
+
+  animateCount(document.getElementById('today-revenue'), todayOrders.reduce((s,o)=>s+o.subtotal,0), true);
+  animateCount(document.getElementById('today-orders'), todayOrders.length, false);
+  animateCount(document.getElementById('total-delivery-fees'), todayOrders.reduce((s,o)=>s+o.delivery,0), true);
+  animateCount(document.getElementById('all-orders-count'), orders.length, false);
+
+  const list = document.getElementById('admin-orders-list');
+  const emptyEl = document.getElementById('admin-orders-empty');
+  let filtered = orders.slice().reverse();
+  if (q) filtered = filtered.filter(o => o.id.toLowerCase().includes(q) || o.name.toLowerCase().includes(q));
+
+  if (filtered.length === 0) { list.innerHTML = ''; emptyEl.classList.remove('hidden'); }
+  else {
+    emptyEl.classList.add('hidden');
+    list.innerHTML = filtered.map(o => `
+      <tr class="hover:bg-white/5 transition">
+        <td class="p-4 font-black text-[var(--neon-green)] font-tech">${o.id}</td>
+        <td class="p-4"><div class="font-bold">${o.name}</div><div class="text-[10px] opacity-40 font-tech">${o.phone}</div></td>
+        <td class="p-4">
+          <div class="text-xs truncate max-w-[150px]">${o.address || 'عبر GPS'}</div>
+          ${o.gps ? `<a href="https://maps.google.com/?q=${o.gps.lat},${o.gps.lng}" target="_blank" rel="noopener" class="text-blue-400 text-[10px] underline">فتح الخريطة</a>` : ''}
+        </td>
+        <td class="p-4 text-[10px] text-gray-400 max-w-[150px]">${o.items}</td>
+        <td class="p-4 font-black text-[var(--neon-green)] font-tech">${o.total.toFixed(2)} د.ج</td>
+        <td class="p-4">
+          <select onchange="setOrderStatus('${o.id}', this.value)" class="status-pill ${statusClass(o.status||'pending')} bg-transparent cursor-pointer focus-ring">
+            <option value="pending" ${!o.status||o.status==='pending'?'selected':''}>قيد التجهيز</option>
+            <option value="otw" ${o.status==='otw'?'selected':''}>في الطريق</option>
+            <option value="done" ${o.status==='done'?'selected':''}>تم التسليم</option>
+          </select>
+        </td>
+        <td class="p-4 text-[10px] opacity-40 font-tech">${o.date}</td>
+      </tr>
+    `).join('');
+  }
+  renderCharts();
+}
+
+function renderCharts() {
+  if (typeof Chart === 'undefined') return;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.toLocaleDateString('en-GB'));
+  }
+  const revByDay = days.map(d => orders.filter(o => o.date === d).reduce((s,o) => s + o.subtotal, 0));
+
+  const catTotals = {};
+  orders.forEach(o => (o.itemsList||[]).forEach(it => { catTotals[it.cat] = (catTotals[it.cat]||0) + it.price*it.qty; }));
+  const catKeys = Object.keys(catTotals);
+
+  const gridColor = 'rgba(255,255,255,.06)';
+  const fontColor = '#8f8f9a';
+
+  if (revenueChart) revenueChart.destroy();
+  revenueChart = new Chart(document.getElementById('revenue-chart'), {
+    type: 'line',
+    data: { labels: days, datasets: [{ data: revByDay, borderColor:'#00ff66', backgroundColor:'rgba(0,255,102,.12)', fill:true, tension:.4, pointBackgroundColor:'#00ff66', pointRadius:3 }] },
+    options: { plugins:{legend:{display:false}}, scales:{ x:{grid:{color:gridColor}, ticks:{color:fontColor, font:{size:9}}}, y:{grid:{color:gridColor}, ticks:{color:fontColor, font:{size:9}}} } }
+  });
+
+  if (categoryChart) categoryChart.destroy();
+  categoryChart = new Chart(document.getElementById('category-chart'), {
+    type: 'doughnut',
+    data: {
+      labels: catKeys.length ? catKeys.map(catLabel) : ['لا بيانات بعد'],
+      datasets: [{ data: catKeys.length ? catKeys.map(k=>catTotals[k]) : [1], backgroundColor: ['#00ff66','#ff00ff','#ff6600','#00d9ff'], borderColor:'#0e0e13', borderWidth:2 }]
+    },
+    options: { plugins:{legend:{position:'bottom', labels:{color:fontColor, font:{size:9}, boxWidth:10}}} }
+  });
+}
+
+function exportCSV() {
+  if (orders.length === 0) { showToast('لا توجد طلبات لتصديرها'); return; }
+  const header = ['رقم الطلب','الاسم','الهاتف','العنوان','المنتجات','الإجمالي','الحالة','التاريخ'];
+  const rows = orders.map(o => [o.id, o.name, o.phone, o.address||'GPS', o.items, o.total, statusLabel(o.status||'pending'), o.date]);
+  const csv = [header, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ninja-store-orders.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function wipeDatabase() {
+  if (confirm('هل أنت متأكد من مسح جميع السجلات؟ لا يمكن التراجع عن هذا الإجراء.')) {
+    orders = [];
+    await saveOrders();
+    renderAdminStats();
+  }
+}
+
+/* ================= البداية ================= */
+(async function init() {
+  initParticles();
+  initTicker();
+  await loadOrders();
+  renderProducts();
+  updateCart();
+  renderWishlist();
+})();
+</script>
+</body>
+</html>
